@@ -1,7 +1,7 @@
 
 const { BlobServiceClient } = require("@azure/storage-blob");
 
-const accountName = process.env.AZURE_STORAGE_CONNECTION_STRING;
+const AZURE_STORAGE_CONNECTION_STRING = process.env.AZURE_STORAGE_CONNECTION_STRING;
 
 module.exports = async function (context, req) {
 
@@ -54,7 +54,23 @@ module.exports = async function (context, req) {
 
             const deleteBlobResponse = await blockBlobClient.delete();
             responseMessage.status = `Blob was deleted successfully. requestId: , ${deleteBlobResponse.requestId}`;
-        }
+        } else if (req.query.operation == "create blob with expiry") {
+            const data = 'This blob has an expiry link.';
+            await blockBlobClient.upload(data, data.length);
+
+            // Generate SAS URL that expires in 1 hour
+            const sharedKeyCredential = new StorageSharedKeyCredential(accountName, accountKey);
+            const expiresOn = new Date(new Date().valueOf() + 60 * 60 * 1000); // 1 hour
+            const sasParams = generateBlobSASQueryParameters({
+                containerName,
+                blobName,
+                permissions: BlobSASPermissions.parse("r"), // read access
+                expiresOn
+            }, sharedKeyCredential);
+
+            const sasUrl = `${blockBlobClient.url}?${sasParams.toString()}`;
+            responseMessage.status = `Blob created with expiry.\nSAS URL (valid 1 hour): ${sasUrl}`;
+        
     } catch (error) {
         responseMessage.status = error;
     } finally {
