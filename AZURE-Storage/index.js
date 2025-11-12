@@ -1,4 +1,3 @@
-
 const { BlobServiceClient } = require("@azure/storage-blob");
 
 const accountName = process.env.AZURE_STORAGE_CONNECTION_STRING;
@@ -8,60 +7,52 @@ module.exports = async function (context, req) {
     let responseMessage = { "status": "" }
     try {
 
-        if (!accountName) throw Error('Azure Storage accountName not found');
+        if (!accountName) throw Error('Azure Storage connection string not found');
 
         const blobServiceClient = BlobServiceClient.fromConnectionString(accountName);
-        // Create a unique name for the container
+
         const containerName = 'sample-container';
+        const blobName = 'sample-textfile.txt';
 
-        // Get a reference to a container
         const containerClient = blobServiceClient.getContainerClient(containerName);
-        // Create a unique name for the blob
-        const blobName = 'sample-textfile' + '.txt';
-
-        // Get a block blob client
         const blockBlobClient = containerClient.getBlockBlobClient(blobName);
 
+        if (req.query.operation === "create container") {
 
-        if (req.query.operation == "create container") {
-
-            // Create the container
             const createContainerResponse = await containerClient.create();
-            responseMessage.status = `Container was created successfully.\n\trequestId:${createContainerResponse.requestId}\n\tURL: ${containerClient.url}`;
+            responseMessage.status = `Container created successfully. requestId: ${createContainerResponse.requestId}`;
 
-        } else if (req.query.operation == "create blob") {
+        } else if (req.query.operation === "create blob") {
 
-            // Display blob name and url
-            console.log(
-                `\nUploading to Azure storage as blob\n\tname: ${blobName}:\n\tURL: ${blockBlobClient.url}`
-            );
-
-            // Upload data to the blob
             const data = 'Hello, World!';
             const uploadBlobResponse = await blockBlobClient.upload(data, data.length);
-            responseMessage.status = `Blob was uploaded successfully. requestId: ${uploadBlobResponse.requestId}`;
+            responseMessage.status = `Blob uploaded successfully. requestId: ${uploadBlobResponse.requestId}`;
 
-        } else if (req.query.operation == "delete container") {
-            // Delete container
-            console.log('\nDeleting container...');
+            // ✅ Set blob expiry after specific duration (e.g., 1 hour)
+            const expiryTime = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
+            await blockBlobClient.setExpiry("Absolute", expiryTime);
+
+            responseMessage.expiry = `Blob will expire at: ${expiryTime.toISOString()}`;
+
+        } else if (req.query.operation === "delete container") {
 
             const deleteContainerResponse = await containerClient.delete();
-            responseMessage.status = `Container was deleted successfully. requestId: , ${deleteContainerResponse.requestId}`;
+            responseMessage.status = `Container deleted successfully. requestId: ${deleteContainerResponse.requestId}`;
 
-        } else if (req.query.operation == "delete blob") {
-            // Delete container
-            console.log('\nDeleting blob...');
+        } else if (req.query.operation === "delete blob") {
 
             const deleteBlobResponse = await blockBlobClient.delete();
-            responseMessage.status = `Blob was deleted successfully. requestId: , ${deleteBlobResponse.requestId}`;
+            responseMessage.status = `Blob deleted successfully. requestId: ${deleteBlobResponse.requestId}`;
+
+        } else {
+            responseMessage.status = "Invalid operation. Use one of: create container | create blob | delete container | delete blob";
         }
+
     } catch (error) {
-        responseMessage.status = error;
+        responseMessage.status = error.message || error.toString();
     } finally {
         context.res = {
             body: responseMessage
         };
     }
-
-
-}
+};
