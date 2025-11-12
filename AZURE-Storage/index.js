@@ -54,6 +54,12 @@ module.exports = async function (context, req) {
 
             const deleteBlobResponse = await blockBlobClient.delete();
             responseMessage.status = `Blob was deleted successfully. requestId: , ${deleteBlobResponse.requestId}`;
+        } else if (req.query.operation == "delete blob") {
+            // Delete container
+            console.log('\nDeleting blob...');
+
+            const deleteBlobResponse = await blockBlobClient.delete();
+            responseMessage.status = `Blob was deleted successfully. requestId: , ${deleteBlobResponse.requestId}`;
         }
     } catch (error) {
         responseMessage.status = error;
