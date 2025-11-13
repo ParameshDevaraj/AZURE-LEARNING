@@ -1,0 +1,42 @@
+rules:
+  - id: unused-variable
+    description: Detect variables declared but never used.
+    languages: ["javascript", "typescript"]
+    severity: medium
+    pattern: "\\b(let|const|var)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b(?![^;\\n]*\\2)"
+    message: "Variable '{{match}}' declared but not used."
+
+  - id: syntax-error
+    description: Detect possible syntax errors (unclosed quotes, brackets, or parentheses).
+    languages: ["javascript", "typescript"]
+    severity: high
+    pattern: "({[^}]*$|\\([^)]*$|\\[[^]]*$|['\"][^'\"]*$)"
+    message: "Syntax error suspected — check for missing closing symbol."
+
+  - id: logical-error
+    description: Detect likely logic errors like assignments in conditions.
+    languages: ["javascript", "typescript"]
+    severity: high
+    pattern: "if\\s*\\([^)]*[A-Za-z0-9_]+\\s*=\\s*[^=][^)]*\\)"
+    message: "Assignment '=' inside if() — probably meant '==' or '==='."
+
+  - id: impossible-condition
+    description: Detect conditions that are always true or false.
+    languages: ["javascript", "typescript"]
+    severity: medium
+    pattern: "if\\s*\\(\\s*(true|false)\\s*\\)"
+    message: "Condition always evaluates to {{match}} — remove or update."
+
+  - id: unhandled-promise
+    description: Detect await calls not wrapped in try/catch.
+    languages: ["javascript", "typescript"]
+    severity: high
+    pattern: "await\\s+[A-Za-z0-9_]+\\([^)]*\\)"
+    message: "Unhandled async call — wrap in try/catch to prevent runtime crashes."
+
+  - id: missing-catch
+    description: Detect try blocks without catch.
+    languages: ["javascript", "typescript"]
+    severity: high
+    pattern: "try\\s*\\{[^}]*\\}(?!\\s*catch)"
+    message: "Missing catch after try — unhandled exception risk."

@@ -1,0 +1,21 @@
+rules:
+  - id: nested-loops
+    description: Detect nested loops that may cause performance bottlenecks.
+    languages: ["javascript", "typescript"]
+    severity: medium
+    pattern: "for\\s*\\([^)]*\\)\\s*\\{[^}]*for\\s*\\("
+    message: "Nested loops found — may impact performance. Consider optimizing."
+
+  - id: large-array-map
+    description: Warn when mapping over very large arrays inline.
+    languages: ["javascript", "typescript"]
+    severity: low
+    pattern: "\\.map\\s*\\([^)]*\\)"
+    message: "Consider using async or batched processing for large arrays."
+
+  - id: blocking-wait
+    description: Detect blocking waits (like while-loops with Date.now()).
+    languages: ["javascript"]
+    severity: high
+    pattern: "while\\s*\\([^)]*Date\\.now\\(\\)[^)]*\\)"
+    message: "Blocking wait detected. Replace with async delay (e.g., setTimeout, Promise)."
