@@ -1,0 +1,28 @@
+rules:
+  - id: console-log
+    description: Avoid console.log statements in production code.
+    languages: ["javascript", "typescript"]
+    severity: low
+    pattern: "console\\.log\\("
+    message: "Remove console.log — not recommended in production."
+
+  - id: unused-todo-comment
+    description: Detect TODO or FIXME comments left in code.
+    languages: ["javascript", "typescript", "python"]
+    severity: low
+    pattern: "\\b(TODO|FIXME)\\b"
+    message: "TODO/FIXME comment found. Ensure this is resolved before merging."
+
+  - id: empty-function
+    description: Detect empty function declarations.
+    languages: ["javascript", "typescript"]
+    severity: medium
+    pattern: "function\\s+\\w+\\s*\\([^)]*\\)\\s*\\{\\s*\\}"
+    message: "Empty function '{{match}}' found — consider removing or implementing it."
+
+  - id: missing-semicolon
+    description: Detect missing semicolons at end of statements.
+    languages: ["javascript", "typescript"]
+    severity: low
+    pattern: "[a-zA-Z0-9_\\)\"']\\n"
+    message: "Possible missing semicolon before line break."
